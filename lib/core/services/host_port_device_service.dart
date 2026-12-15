@@ -1,7 +1,8 @@
 class HostPortDeviceService {
   HostPortDeviceService._internal();
 
-  static final HostPortDeviceService _instance = HostPortDeviceService._internal();
+  static final HostPortDeviceService _instance =
+      HostPortDeviceService._internal();
 
   factory HostPortDeviceService() => _instance;
 
@@ -12,15 +13,9 @@ class HostPortDeviceService {
   String? get port => _port;
 
   bool get isConfigured =>
-      _host != null &&
-      _host!.isNotEmpty &&
-      _port != null &&
-      _port!.isNotEmpty;
+      _host != null && _host!.isNotEmpty && _port != null && _port!.isNotEmpty;
 
-  void configure({
-    required String host,
-    required String port,
-  }) {
+  void configure({required String host, required String port}) {
     _host = host;
     _port = port;
   }
@@ -32,23 +27,6 @@ class HostPortDeviceService {
       );
     }
 
-    return 'http://$_host:$_port';
+    return Uri(scheme: 'http', host: _host!, port: int.parse(_port!)).origin;
   }
-
-  Uri configUri([String? configName]) {
-    if (configName == null || configName.isEmpty) {
-      return Uri.parse('$baseUrl/config');
-    }
-
-    return Uri.parse('$baseUrl/config/$configName');
-  }
-
-  Uri currentUri([String? configName]) {
-    if (configName == null || configName.isEmpty) {
-      return Uri.parse('$baseUrl/current');
-    }
-
-    return Uri.parse('$baseUrl/current/$configName');
-  }
-
 }

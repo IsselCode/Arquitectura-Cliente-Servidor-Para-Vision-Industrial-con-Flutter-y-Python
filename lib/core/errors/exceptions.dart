@@ -1,9 +1,1 @@
-class AppException implements Exception {
-
-  final String message;
-
-  AppException({
-    required this.message,
-  });
-
-}
+export 'package:issel_code_widgets/issel_core.dart' show AppException;

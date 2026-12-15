@@ -1,44 +1,40 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:toastification/toastification.dart';
 
 class ToastService {
+  ToastService({this._recovering});
 
-  error(String text) {
+  final ValueListenable<bool>? _recovering;
+  static const config = ToastificationConfig(maxToastLimit: 1);
+  int _revision = 0;
+
+  void error(String text) {
+    if (_recovering?.value == true) return;
+    _show(text, ToastificationType.error, Icons.error_outline);
+  }
+
+  void success(String text) =>
+      _show(text, ToastificationType.success, Icons.verified_outlined);
+
+  void _show(String text, ToastificationType type, IconData icon) {
+    final revision = ++_revision;
     toastification.show(
-      type: ToastificationType.error,
+      type: type,
       style: ToastificationStyle.fillColored,
-      title: Text("¡Ups!"),
-      description: Text(text),
+      title: Text(text),
       alignment: Alignment.topLeft,
       autoCloseDuration: const Duration(seconds: 4),
-      animationBuilder: (context, animation, alignment, child) {
-        return FadeTransition(opacity: animation, child: child);
-      },
-      icon: Icon(Icons.error_outline),
+      animationBuilder: (context, animation, alignment, child) =>
+          revision == _revision
+          ? FadeTransition(opacity: animation, child: child)
+          : const SizedBox.shrink(),
+      icon: Icon(icon),
       borderRadius: BorderRadius.circular(12.0),
       boxShadow: lowModeShadow,
       showProgressBar: true,
       dragToClose: true,
     );
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
-
-  success(String text) {
-    toastification.show(
-      type: ToastificationType.success,
-      style: ToastificationStyle.fillColored,
-      title: Text("¡Bien!"),
-      description: Text(text),
-      alignment: Alignment.topLeft,
-      autoCloseDuration: const Duration(seconds: 4),
-      animationBuilder: (context, animation, alignment, child) {
-        return FadeTransition(opacity: animation, child: child);
-      },
-      icon: Icon(Icons.verified_outlined),
-      borderRadius: BorderRadius.circular(12.0),
-      boxShadow: lowModeShadow,
-      showProgressBar: true,
-      dragToClose: true,
-    );
-  }
-
 }

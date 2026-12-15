@@ -1,5 +1,11 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.14)
+
+# Keep Visual Studio plugin intermediates within Windows path limits.
+if(CMAKE_GENERATOR MATCHES "^Visual Studio" AND CMAKE_VERSION VERSION_GREATER_EQUAL "4.2")
+  set(CMAKE_INTERMEDIATE_DIR_STRATEGY SHORT CACHE STRING "Naming strategy for Windows build intermediates")
+endif()
+
 project(arquitectura_cliente_sistema_vision LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
@@ -56,6 +62,22 @@ add_subdirectory("runner")
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
 include(flutter/generated_plugins.cmake)
+
+# Resolve Flutter's plugin links so MSVC can open the public headers without
+# the extra path components in windows/flutter/ephemeral/.plugin_symlinks.
+if(CMAKE_GENERATOR MATCHES "^Visual Studio")
+  foreach(plugin IN LISTS FLUTTER_PLUGIN_LIST)
+    get_target_property(plugin_include_dirs ${plugin}_plugin INTERFACE_INCLUDE_DIRECTORIES)
+    foreach(include_dir IN LISTS plugin_include_dirs)
+      if(IS_DIRECTORY "${include_dir}")
+        get_filename_component(resolved_include_dir "${include_dir}" REALPATH)
+        if(NOT resolved_include_dir STREQUAL include_dir)
+          target_include_directories(${BINARY_NAME} PRIVATE "${resolved_include_dir}")
+        endif()
+      endif()
+    endforeach()
+  endforeach()
+endif()
 
 
 # === Installation ===

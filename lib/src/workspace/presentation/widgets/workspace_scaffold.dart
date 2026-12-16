@@ -50,7 +50,9 @@ class WorkspaceScaffold extends StatelessWidget {
               navigation: locator<NavigationService>(),
               destination: destination,
               width: drawerWidth,
-              onClose: () => Scaffold.of(context).closeDrawer(),
+              onClose: () {
+                if (context.mounted) Scaffold.of(context).closeDrawer();
+              },
             ),
           ),
         ),

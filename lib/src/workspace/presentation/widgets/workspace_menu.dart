@@ -149,12 +149,18 @@ class WorkspaceMenu extends StatelessWidget {
             color: colors.error,
             textColor: colors.onError,
             onTap: () async {
+              final navigatorContext = navigation.navigatorKey.currentContext;
+              if (navigatorContext == null) return;
+              final auth = context.read<AuthController>();
+              final configs = context.read<ConfigController>();
               final preferences = locator.isRegistered<AppPreferences>()
                   ? locator<AppPreferences>()
                   : null;
               if (preferences?.confirmExit ?? true) {
+                // The desktop sidebar is outside the Navigator and is hidden
+                // while the dialog is open.
                 final confirmed = await showDialog<bool>(
-                  context: context,
+                  context: navigatorContext,
                   builder: (_) => const ConfirmDialog(
                     title: 'Cerrar sesión',
                     message: '¿Quieres cerrar la sesión actual?',
@@ -162,17 +168,15 @@ class WorkspaceMenu extends StatelessWidget {
                     confirmText: 'Cerrar sesión',
                   ),
                 );
-                if (confirmed != true || !context.mounted) return;
+                if (confirmed != true || !navigatorContext.mounted) return;
               }
-              final result = await context
-                  .read<AuthController>()
-                  .clearSession();
-              if (!context.mounted) return;
+              final result = await auth.clearSession();
+              if (!navigatorContext.mounted) return;
               if (result case AppError<void>(:final failure)) {
                 locator<ToastService>().error(failure.message);
                 return;
               }
-              context.read<ConfigController>().clearSelection();
+              configs.clearSelection();
               onClose();
               navigation.pushAndRemoveUntil(
                 const SplashView(),
